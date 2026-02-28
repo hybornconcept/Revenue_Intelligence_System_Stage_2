@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1020" width="1400" height="1020" font-family="'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <!-- Header gradients per entity type -->
+    <linearGradient id="hdrCRM" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#1d4ed8"/>
+      <stop offset="100%" style="stop-color:#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="hdrBilling" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0f766e"/>
+      <stop offset="100%" style="stop-color:#14b8a6"/>
+    </linearGradient>
+    <linearGradient id="hdrUsage" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="100%" style="stop-color:#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="hdrAnalytical" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#b45309"/>
+      <stop offset="100%" style="stop-color:#f59e0b"/>
+    </linearGradient>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/>
+    </marker>
+    <!-- Drop shadow -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <filter id="glowBlue">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="1020" fill="url(#bg)"/>
+
+  <!-- Grid dots -->
+  <pattern id="dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1" fill="#334155" opacity="0.5"/>
+  </pattern>
+  <rect width="1400" height="1020" fill="url(#dots)"/>
+
+  <!-- Title -->
+  <text x="700" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#f1f5f9" letter-spacing="3">REVENUE INTELLIGENCE SYSTEM — ENTITY RELATIONSHIP DIAGRAM</text>
+  <text x="700" y="58" text-anchor="middle" font-size="12" fill="#64748b" letter-spacing="1">12 Core Entities · 3 Data Sources · PostgreSQL / Supabase</text>
+
+  <!-- LEGEND -->
+  <rect x="20" y="970" width="14" height="10" rx="2" fill="url(#hdrCRM)"/>
+  <text x="40" y="979" font-size="11" fill="#94a3b8">CRM Source</text>
+  <rect x="130" y="970" width="14" height="10" rx="2" fill="url(#hdrBilling)"/>
+  <text x="150" y="979" font-size="11" fill="#94a3b8">Billing Source</text>
+  <rect x="250" y="970" width="14" height="10" rx="2" fill="url(#hdrUsage)"/>
+  <text x="270" y="979" font-size="11" fill="#94a3b8">Usage Source</text>
+  <rect x="370" y="970" width="14" height="10" rx="2" fill="url(#hdrAnalytical)"/>
+  <text x="390" y="979" font-size="11" fill="#94a3b8">Analytical</text>
+  <line x1="490" y1="975" x2="510" y2="975" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="516" y="979" font-size="11" fill="#94a3b8">1:many relationship</text>
+  <text x="700" y="979" font-size="11" fill="#475569">🔑 PK = Primary Key  ·  🔗 FK = Foreign Key  ·  Generated with RHDC Stage 2</text>
+
+  <!-- ═══════════════════════════════════════════════
+       RELATIONSHIP LINES (drawn first, behind tables)
+  ═══════════════════════════════════════════════════ -->
+
+  <!-- accounts → deals -->
+  <line x1="210" y1="215" x2="210" y2="370" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.7"/>
+  <!-- accounts → contacts -->
+  <line x1="155" y1="198" x2="40" y2="370" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.7"/>
+  <!-- accounts → subscriptions -->
+  <line x1="270" y1="198" x2="760" y2="370" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.6"/>
+  <!-- accounts → revenue_events -->
+  <line x1="280" y1="210" x2="920" y2="370" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.6"/>
+  <!-- accounts → usage_logs -->
+  <line x1="285" y1="220" x2="1100" y2="370" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.6"/>
+  <!-- accounts → churn_risk_scores -->
+  <line x1="215" y1="225" x2="760" y2="600" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.5"/>
+  <!-- accounts → activities -->
+  <line x1="175" y1="225" x2="40" y2="600" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.5"/>
+
+  <!-- deals → deal_stage_history -->
+  <line x1="270" y1="490" x2="420" y2="600" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.7"/>
+  <!-- deals → activities -->
+  <line x1="160" y1="490" x2="130" y2="600" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.6"/>
+
+  <!-- sales_reps → deals -->
+  <line x1="530" y1="198" x2="310" y2="370" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.7"/>
+  <!-- sales_reps → activities -->
+  <line x1="480" y1="225" x2="160" y2="600" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.5"/>
+  <!-- sales_reps → forecast_snapshots -->
+  <line x1="580" y1="225" x2="920" y2="600" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.5"/>
+
+  <!-- subscriptions → revenue_events -->
+  <line x1="900" y1="490" x2="960" y2="600" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)" opacity="0.7"/>
+
+  <!-- contacts → deals -->
+  <line x1="130" y1="490" x2="175" y2="600" stroke="#3b82f6" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
+
+  <!-- ═══════════════════════════════════════════════
+       TABLE: accounts  (CRM — center top)
+  ═══════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)" transform="translate(120, 75)">
+    <rect width="200" height="158" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="200" height="32" rx="8" fill="url(#hdrCRM)"/>
+    <rect y="24" width="200" height="8" fill="url(#hdrCRM)"/>
+    <text x="100" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">accounts</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="80" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="200" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#e2e8f0">name</text><text x="80" y="72" font-size="10" fill="#64748b">TEXT NOT NULL</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">industry</text><text x="80" y="87" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">country</text><text x="80" y="102" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">tier</text><text x="80" y="117" font-size="10" fill="#64748b">customer_tier</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">employee_count</text><text x="120" y="132" font-size="10" fill="#64748b">INT</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">annual_revenue</text><text x="120" y="147" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="158" font-size="9" fill="#475569">crm_account_id · created_at · updated_at</text>
+  </g>
+
+  <!-- TABLE: contacts  (CRM — left top) -->
+  <g filter="url(#shadow)" transform="translate(10, 370)">
+    <rect width="175" height="150" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="175" height="32" rx="8" fill="url(#hdrCRM)"/>
+    <rect y="24" width="175" height="8" fill="url(#hdrCRM)"/>
+    <text x="87" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">contacts</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="175" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="100" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">first_name</text><text x="85" y="87" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">last_name</text><text x="80" y="102" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">email</text><text x="60" y="117" font-size="10" fill="#64748b">TEXT UNIQUE</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">job_title</text><text x="75" y="132" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="145" font-size="9" fill="#475569">is_decision_maker · created_at</text>
+  </g>
+
+  <!-- TABLE: sales_reps  (CRM — right top) -->
+  <g filter="url(#shadow)" transform="translate(420, 75)">
+    <rect width="185" height="148" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="185" height="32" rx="8" fill="url(#hdrCRM)"/>
+    <rect y="24" width="185" height="8" fill="url(#hdrCRM)"/>
+    <text x="92" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">sales_reps</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="185" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#e2e8f0">name</text><text x="60" y="72" font-size="10" fill="#64748b">TEXT NOT NULL</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">email</text><text x="60" y="87" font-size="10" fill="#64748b">TEXT UNIQUE</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">region</text><text x="60" y="102" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">quota_usd</text><text x="80" y="117" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">hire_date</text><text x="75" y="132" font-size="10" fill="#64748b">DATE</text>
+    <text x="8" y="147" font-size="9" fill="#475569">is_active · created_at</text>
+  </g>
+
+  <!-- TABLE: deals  (CRM — center) -->
+  <g filter="url(#shadow)" transform="translate(120, 370)">
+    <rect width="210" height="185" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="210" height="32" rx="8" fill="url(#hdrCRM)"/>
+    <rect y="24" width="210" height="8" fill="url(#hdrCRM)"/>
+    <text x="105" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">deals ★</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="210" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="105" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#60a5fa">🔗 contact_id</text><text x="105" y="87" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="102" font-size="10" fill="#60a5fa">🔗 owner_id</text><text x="100" y="102" font-size="10" fill="#64748b">UUID FK → reps</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">name</text><text x="55" y="117" font-size="10" fill="#64748b">TEXT NOT NULL</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">stage</text><text x="55" y="132" font-size="10" fill="#64748b">deal_stage ENUM</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">amount_usd</text><text x="90" y="147" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="162" font-size="10" fill="#e2e8f0">probability</text><text x="85" y="162" font-size="10" fill="#64748b">CHECK 0–100</text>
+    <text x="8" y="177" font-size="9" fill="#475569">expected_close · actual_close · lost_reason · source_system</text>
+  </g>
+
+  <!-- TABLE: activities  (CRM — left middle) -->
+  <g filter="url(#shadow)" transform="translate(10, 600)">
+    <rect width="195" height="185" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="195" height="32" rx="8" fill="url(#hdrCRM)"/>
+    <rect y="24" width="195" height="8" fill="url(#hdrCRM)"/>
+    <text x="97" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">activities</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="195" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 deal_id</text><text x="85" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="95" y="87" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="102" font-size="10" fill="#60a5fa">🔗 contact_id</text><text x="95" y="102" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="117" font-size="10" fill="#60a5fa">🔗 rep_id</text><text x="75" y="117" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">type</text><text x="55" y="132" font-size="10" fill="#64748b">activity_type ENUM</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">subject</text><text x="70" y="147" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="162" font-size="10" fill="#e2e8f0">occurred_at</text><text x="90" y="162" font-size="10" fill="#64748b">TIMESTAMPTZ</text>
+    <text x="8" y="177" font-size="9" fill="#475569">duration_min · source_system · created_at</text>
+  </g>
+
+  <!-- TABLE: deal_stage_history  (Analytical — center-left bottom) -->
+  <g filter="url(#shadow)" transform="translate(390, 600)">
+    <rect width="205" height="155" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <rect width="205" height="32" rx="8" fill="url(#hdrAnalytical)"/>
+    <rect y="24" width="205" height="8" fill="url(#hdrAnalytical)"/>
+    <text x="102" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="white">deal_stage_history</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="205" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 deal_id</text><text x="80" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#60a5fa">🔗 changed_by</text><text x="100" y="87" font-size="10" fill="#64748b">UUID FK → reps</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">from_stage</text><text x="90" y="102" font-size="10" fill="#64748b">deal_stage ENUM</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">to_stage</text><text x="80" y="117" font-size="10" fill="#64748b">deal_stage ENUM</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">days_in_stage</text><text x="105" y="132" font-size="10" fill="#64748b">INT (auto)</text>
+    <text x="8" y="147" font-size="9" fill="#475569">changed_at TIMESTAMPTZ · (trigger-captured)</text>
+  </g>
+
+  <!-- TABLE: subscriptions  (Billing — right center) -->
+  <g filter="url(#shadow)" transform="translate(700, 370)">
+    <rect width="210" height="188" rx="8" fill="#1e293b" stroke="#14b8a6" stroke-width="1.5"/>
+    <rect width="210" height="32" rx="8" fill="url(#hdrBilling)"/>
+    <rect y="24" width="210" height="8" fill="url(#hdrBilling)"/>
+    <text x="105" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">subscriptions</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="210" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="100" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">plan_name</text><text x="85" y="87" font-size="10" fill="#64748b">TEXT NOT NULL</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">mrr_usd</text><text x="75" y="102" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="117" font-size="10" fill="#34d399">arr_usd</text><text x="75" y="117" font-size="10" fill="#64748b">GENERATED (mrr×12)</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">status</text><text x="60" y="132" font-size="10" fill="#64748b">subscription_status</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">seats</text><text x="60" y="147" font-size="10" fill="#64748b">INT</text>
+    <text x="8" y="162" font-size="10" fill="#e2e8f0">start_date</text><text x="85" y="162" font-size="10" fill="#64748b">DATE</text>
+    <text x="8" y="177" font-size="9" fill="#475569">end_date · billing_system_id · updated_at</text>
+  </g>
+
+  <!-- TABLE: revenue_events  (Billing — far right center) -->
+  <g filter="url(#shadow)" transform="translate(940, 370)">
+    <rect width="195" height="165" rx="8" fill="#1e293b" stroke="#14b8a6" stroke-width="1.5"/>
+    <rect width="195" height="32" rx="8" fill="url(#hdrBilling)"/>
+    <rect y="24" width="195" height="8" fill="url(#hdrBilling)"/>
+    <text x="97" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">revenue_events</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="195" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="100" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#60a5fa">🔗 subscription_id</text><text x="120" y="87" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">event_type</text><text x="85" y="102" font-size="10" fill="#64748b">CHECK constraint</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">amount_usd</text><text x="90" y="117" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">event_month</text><text x="95" y="132" font-size="10" fill="#64748b">DATE (1st of month)</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">source_system</text><text x="105" y="147" font-size="10" fill="#64748b">source_system</text>
+    <text x="8" y="160" font-size="9" fill="#475569">created_at TIMESTAMPTZ</text>
+  </g>
+
+  <!-- TABLE: usage_logs  (Usage — far right) -->
+  <g filter="url(#shadow)" transform="translate(1180, 370)">
+    <rect width="190" height="148" rx="8" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+    <rect width="190" height="32" rx="8" fill="url(#hdrUsage)"/>
+    <rect y="24" width="190" height="8" fill="url(#hdrUsage)"/>
+    <text x="95" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="white">usage_logs</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="190" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="100" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">feature_name</text><text x="105" y="87" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">usage_count</text><text x="98" y="102" font-size="10" fill="#64748b">INT</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">log_date</text><text x="80" y="117" font-size="10" fill="#64748b">DATE</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">source_system</text><text x="105" y="132" font-size="10" fill="#64748b">source_system</text>
+    <text x="8" y="145" font-size="9" fill="#475569">created_at TIMESTAMPTZ</text>
+  </g>
+
+  <!-- TABLE: churn_risk_scores  (Analytical — right bottom) -->
+  <g filter="url(#shadow)" transform="translate(700, 600)">
+    <rect width="210" height="155" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <rect width="210" height="32" rx="8" fill="url(#hdrAnalytical)"/>
+    <rect y="24" width="210" height="8" fill="url(#hdrAnalytical)"/>
+    <text x="105" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="white">churn_risk_scores</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="210" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 account_id</text><text x="100" y="72" font-size="10" fill="#64748b">UUID FK</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">score</text><text x="60" y="87" font-size="10" fill="#64748b">NUMERIC CHECK 0–100</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">risk_level</text><text x="85" y="102" font-size="10" fill="#64748b">CHECK constraint</text>
+    <text x="8" y="117" font-size="10" fill="#34d399">factors</text><text x="70" y="117" font-size="10" fill="#64748b">JSONB (flexible)</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">scored_at</text><text x="80" y="132" font-size="10" fill="#64748b">TIMESTAMPTZ</text>
+    <text x="8" y="147" font-size="9" fill="#475569">valid_until TIMESTAMPTZ</text>
+  </g>
+
+  <!-- TABLE: forecast_snapshots  (Analytical — right-center bottom) -->
+  <g filter="url(#shadow)" transform="translate(935, 600)">
+    <rect width="215" height="170" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <rect width="215" height="32" rx="8" fill="url(#hdrAnalytical)"/>
+    <rect y="24" width="215" height="8" fill="url(#hdrAnalytical)"/>
+    <text x="107" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="white">forecast_snapshots</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">UUID PK</text>
+    <line x1="0" y1="57" x2="215" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#60a5fa">🔗 rep_id</text><text x="75" y="72" font-size="10" fill="#64748b">UUID FK → reps</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">snap_date</text><text x="80" y="87" font-size="10" fill="#64748b">DATE</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">forecast_period</text><text x="115" y="102" font-size="10" fill="#64748b">TEXT (2025-Q1)</text>
+    <text x="8" y="117" font-size="10" fill="#e2e8f0">commit_amount</text><text x="110" y="117" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="132" font-size="10" fill="#e2e8f0">best_case</text><text x="80" y="132" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">weighted_pipe</text><text x="105" y="147" font-size="10" fill="#64748b">NUMERIC</text>
+    <text x="8" y="162" font-size="9" fill="#475569">actual_closed · quota · created_at</text>
+  </g>
+
+  <!-- TABLE: audit_log  (bottom right — special) -->
+  <g filter="url(#shadow)" transform="translate(1175, 600)">
+    <rect width="195" height="158" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <rect width="195" height="32" rx="8" fill="#334155"/>
+    <rect y="24" width="195" height="8" fill="#334155"/>
+    <text x="97" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#cbd5e1">audit_log 🔒</text>
+    <text x="8" y="52" font-size="10" fill="#f59e0b">🔑 id</text><text x="60" y="52" font-size="10" fill="#94a3b8">BIGSERIAL PK</text>
+    <line x1="0" y1="57" x2="195" y2="57" stroke="#334155" stroke-width="1"/>
+    <text x="8" y="72" font-size="10" fill="#e2e8f0">table_name</text><text x="90" y="72" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="87" font-size="10" fill="#e2e8f0">record_id</text><text x="83" y="87" font-size="10" fill="#64748b">UUID</text>
+    <text x="8" y="102" font-size="10" fill="#e2e8f0">action</text><text x="65" y="102" font-size="10" fill="#64748b">INSERT/UPDATE/DELETE</text>
+    <text x="8" y="117" font-size="10" fill="#34d399">old_data</text><text x="78" y="117" font-size="10" fill="#64748b">JSONB</text>
+    <text x="8" y="132" font-size="10" fill="#34d399">new_data</text><text x="82" y="132" font-size="10" fill="#64748b">JSONB</text>
+    <text x="8" y="147" font-size="10" fill="#e2e8f0">changed_by</text><text x="90" y="147" font-size="10" fill="#64748b">TEXT</text>
+    <text x="8" y="158" font-size="9" fill="#475569">changed_at · (trigger-populated)</text>
+  </g>
+
+  <!-- Source Labels -->
+  <rect x="55" y="68" width="100" height="20" rx="4" fill="#1d4ed8" opacity="0.3"/>
+  <text x="105" y="82" text-anchor="middle" font-size="10" fill="#93c5fd" letter-spacing="1">CRM SOURCE</text>
+
+  <rect x="695" y="362" width="105" height="20" rx="4" fill="#0f766e" opacity="0.3"/>
+  <text x="747" y="376" text-anchor="middle" font-size="10" fill="#5eead4" letter-spacing="1">BILLING</text>
+
+  <rect x="1178" y="362" width="100" height="20" rx="4" fill="#7c3aed" opacity="0.3"/>
+  <text x="1228" y="376" text-anchor="middle" font-size="10" fill="#c4b5fd" letter-spacing="1">USAGE LOGS</text>
+
+  <rect x="388" y="592" width="115" height="20" rx="4" fill="#b45309" opacity="0.3"/>
+  <text x="445" y="606" text-anchor="middle" font-size="10" fill="#fcd34d" letter-spacing="1">ANALYTICAL</text>
+</svg>

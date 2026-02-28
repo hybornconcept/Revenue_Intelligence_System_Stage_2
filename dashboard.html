@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue Intelligence System Stage 2 — Live Dashboard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050b18;
+      --surface: #0c1628;
+      --card: #0f1e35;
+      --border: #1a2d4a;
+      --blue: #2563eb;
+      --blue-glow: #3b82f6;
+      --teal: #0d9488;
+      --purple: #7c3aed;
+      --amber: #d97706;
+      --red: #dc2626;
+      --green: #16a34a;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --dim: #334155;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── ANIMATED BACKGROUND ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(37, 99, 235, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(13, 148, 136, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(124, 58, 237, 0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ─── GRID OVERLAY ─── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      padding: 48px 0 40px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .logo-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue-glow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--blue-glow);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e2e8f0 0%, #93c5fd 50%, #5eead4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 300;
+      margin-top: 4px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 1px;
+    }
+
+    .badge-blue {
+      background: rgba(37, 99, 235, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .badge-teal {
+      background: rgba(13, 148, 136, 0.15);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+
+    .badge-purple {
+      background: rgba(124, 58, 237, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .badge-amber {
+      background: rgba(217, 119, 6, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse-dot 2s ease-in-out infinite;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(1.3)
+      }
+    }
+
+    .live-label {
+      font-size: 12px;
+      color: #86efac;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ─── SECTION TITLE ─── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: var(--muted);
+      margin: 48px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── KPI GRID ─── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .kpi:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+    }
+
+    .kpi::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent, var(--blue));
+    }
+
+    .kpi-icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .kpi-delta {
+      font-size: 11px;
+      margin-top: 8px;
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .delta-up {
+      color: #22c55e;
+    }
+
+    .delta-down {
+      color: #f87171;
+    }
+
+    .delta-flat {
+      color: var(--muted);
+    }
+
+    /* ─── MAIN GRID ─── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    @media(max-width: 900px) {
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* ─── TABLE ─── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(26, 45, 74, 0.5);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    /* ─── TAGS ─── */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .tag-red {
+      background: rgba(220, 38, 38, 0.15);
+      color: #f87171;
+    }
+
+    .tag-amber {
+      background: rgba(217, 119, 6, 0.15);
+      color: #fcd34d;
+    }
+
+    .tag-green {
+      background: rgba(22, 163, 74, 0.15);
+      color: #86efac;
+    }
+
+    .tag-blue {
+      background: rgba(37, 99, 235, 0.15);
+      color: #93c5fd;
+    }
+
+    .tag-gray {
+      background: rgba(100, 116, 139, 0.15);
+      color: #94a3b8;
+    }
+
+    .tag-purple {
+      background: rgba(124, 58, 237, 0.15);
+      color: #c4b5fd;
+    }
+
+    /* ─── BAR CHART ─── */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: var(--text);
+      min-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--dim);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .bar-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 65px;
+      text-align: right;
+    }
+
+    /* ─── MRR CHART ─── */
+    .mrr-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 120px;
+      margin-top: 12px;
+    }
+
+    .mrr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .mrr-bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height 1s cubic-bezier(0.16, 1, 0.3, 1);
+      min-height: 4px;
+    }
+
+    .mrr-month {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      writing-mode: vertical-lr;
+      transform: rotate(180deg);
+    }
+
+    /* ─── FUNNEL ─── */
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .funnel-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .funnel-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      opacity: 0.08;
+      border-radius: 8px 0 0 8px;
+    }
+
+    .funnel-stage {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      min-width: 100px;
+      color: var(--text);
+    }
+
+    .funnel-count {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      min-width: 36px;
+      color: var(--text);
+    }
+
+    .funnel-amount {
+      font-size: 12px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .funnel-arrow {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .funnel-conv {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+    }
+
+    /* ─── RISK LIST ─── */
+    .risk-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .risk-item:last-child {
+      border-bottom: none;
+    }
+
+    .risk-score-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      border: 2px solid;
+    }
+
+    .ring-critical {
+      border-color: #ef4444;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .ring-high {
+      border-color: #f97316;
+      color: #f97316;
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    .ring-medium {
+      border-color: #eab308;
+      color: #eab308;
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    .ring-low {
+      border-color: #22c55e;
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .risk-info {
+      flex: 1;
+    }
+
+    .risk-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .risk-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      margin-top: 2px;
+    }
+
+    .risk-mrr {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* ─── PIPELINE DEAL ─── */
+    .deal-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(26, 45, 74, 0.6);
+    }
+
+    .deal-item:last-child {
+      border-bottom: none;
+    }
+
+    .deal-stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .deal-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .deal-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deal-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .deal-amount {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .health-bar {
+      width: 60px;
+      height: 6px;
+      background: var(--dim);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .health-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    /* ─── QUERIES SECTION ─── */
+    .query-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .query-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .query-header:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .query-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--blue-glow);
+      min-width: 28px;
+    }
+
+    .query-title {
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .query-purpose {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 16px;
+    }
+
+    .query-toggle {
+      font-size: 18px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .query-toggle.open {
+      transform: rotate(180deg);
+    }
+
+    .query-body {
+      display: none;
+      padding: 0 20px 20px;
+    }
+
+    .query-body.open {
+      display: block;
+    }
+
+    pre {
+      background: #020812;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #94a3b8;
+    }
+
+    .kw {
+      color: #7dd3fc;
+    }
+
+    .fn {
+      color: #c4b5fd;
+    }
+
+    .str {
+      color: #86efac;
+    }
+
+    .cmt {
+      color: #475569;
+      font-style: italic;
+    }
+
+    .num {
+      color: #fcd34d;
+    }
+
+    /* ─── ARCHITECTURE ─── */
+    .arch-layer {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .arch-layer-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .arch-entities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arch-entity {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      border: 1px solid;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .kpi:nth-child(1) {
+      animation-delay: 0.05s
+    }
+
+    .kpi:nth-child(2) {
+      animation-delay: 0.1s
+    }
+
+    .kpi:nth-child(3) {
+      animation-delay: 0.15s
+    }
+
+    .kpi:nth-child(4) {
+      animation-delay: 0.2s
+    }
+
+    .kpi:nth-child(5) {
+      animation-delay: 0.25s
+    }
+
+    .kpi:nth-child(6) {
+      animation-delay: 0.3s
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--dim);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo-zone">
+        <div class="eyebrow">RHDC Stage 2 — Database Focus</div>
+        <h1>Revenue Intelligence<br>System Stage 2</h1>
+        <div class="subtitle">PostgreSQL · Supabase · Advanced Analytics</div>
+        <div class="badge-row">
+          <span class="badge badge-blue">12 Core Entities</span>
+          <span class="badge badge-teal">3 Data Sources</span>
+          <span class="badge badge-purple">8 Intelligence Capabilities</span>
+          <span class="badge badge-amber">12 Analytical Queries</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div><span class="live-dot"></span><span class="live-label">SIMULATION DATA ACTIVE</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;font-family:'DM Mono',monospace">14 months · Feb
+          2024–Feb 2025</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">284 seed rows across 11 tables</div>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <div class="section-title">Pipeline &amp; Revenue Snapshot</div>
+    <div class="kpi-grid">
+      <div class="kpi" style="--accent:#2563eb">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-val">$6.8M</div>
+        <div class="kpi-label">Total Pipeline (Weighted)</div>
+        <div class="kpi-delta delta-up">↑ +18% vs last quarter</div>
+      </div>
+      <div class="kpi" style="--accent:#0d9488">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-val">$428K</div>
+        <div class="kpi-label">Total ARR (Active)</div>
+        <div class="kpi-delta delta-up">↑ MoM Growth 8.4%</div>
+      </div>
+      <div class="kpi" style="--accent:#16a34a">
+        <div class="kpi-icon">🏆</div>
+        <div class="kpi-val">60%</div>
+        <div class="kpi-label">Overall Win Rate</div>
+        <div class="kpi-delta delta-up">↑ +5pts vs prior period</div>
+      </div>
+      <div class="kpi" style="--accent:#dc2626">
+        <div class="kpi-icon">🔴</div>
+        <div class="kpi-val">4</div>
+        <div class="kpi-label">Stagnant Deals (30+ days)</div>
+        <div class="kpi-delta delta-down">$86K revenue at risk</div>
+      </div>
+      <div class="kpi" style="--accent:#f59e0b">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-val">$33K</div>
+        <div class="kpi-label">Monthly Churn Risk (MRR)</div>
+        <div class="kpi-delta delta-down">3 accounts: critical/high</div>
+      </div>
+      <div class="kpi" style="--accent:#7c3aed">
+        <div class="kpi-icon">🚀</div>
+        <div class="kpi-val">$124K</div>
+        <div class="kpi-label">Upsell Opportunity (Est.)</div>
+        <div class="kpi-delta delta-up">5 expansion candidates</div>
+      </div>
+    </div>
+
+    <!-- ROW 2: MRR TREND + CHURN RISK -->
+    <div class="section-title">MRR Trend &amp; Churn Intelligence</div>
+    <div class="grid-2">
+
+      <!-- MRR TREND CHART -->
+      <div class="card">
+        <div class="card-title">📊 MRR Trend — 14 Months</div>
+        <div class="card-sub">Net new MRR per month · from mv_arr_trend</div>
+        <div class="mrr-chart" id="mrrChart"></div>
+        <div style="display:flex;gap:20px;margin-top:16px;font-size:11px;font-family:'DM Mono',monospace">
+          <span style="color:#3b82f6">■</span><span style="color:var(--muted)">New MRR</span>
+          <span style="color:#22c55e">■</span><span style="color:var(--muted)">Expansion</span>
+          <span style="color:#ef4444">■</span><span style="color:var(--muted)">Churn / Contraction</span>
+          <span style="color:#f59e0b">⚡</span><span style="color:#fcd34d">Anomaly detected</span>
+        </div>
+      </div>
+
+      <!-- CHURN RISK -->
+      <div class="card">
+        <div class="card-title">🔴 Churn Risk Leaderboard</div>
+        <div class="card-sub">From vw_churn_risk_dashboard · fn_compute_churn_risk()</div>
+        <div id="churnList"></div>
+      </div>
+    </div>
+
+    <!-- ROW 3: PIPELINE + FUNNEL -->
+    <div class="grid-2">
+
+      <!-- ACTIVE PIPELINE -->
+      <div class="card">
+        <div class="card-title">🔭 Active Pipeline — Top Deals</div>
+        <div class="card-sub">From vw_pipeline_health · health scores applied</div>
+        <div id="pipelineList"></div>
+      </div>
+
+      <!-- SALES FUNNEL -->
+      <div class="card">
+        <div class="card-title">🌊 Sales Funnel Conversion</div>
+        <div class="card-sub">From vw_funnel_conversion · avg days per stage</div>
+        <div class="funnel" id="funnelChart"></div>
+      </div>
+    </div>
+
+    <!-- ROW 4: REP SCORECARD + UPSELL SIGNALS -->
+    <div class="section-title">Rep Performance &amp; Expansion</div>
+    <div class="grid-2">
+
+      <!-- REP SCORECARD -->
+      <div class="card">
+        <div class="card-title">👤 Rep Performance Scorecard</div>
+        <div class="card-sub">From vw_rep_scorecard · quota attainment this period</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Rep</th>
+              <th>Region</th>
+              <th>Closed</th>
+              <th>Win %</th>
+              <th>Attainment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="repTable"></tbody>
+        </table>
+      </div>
+
+      <!-- UPSELL SIGNALS -->
+      <div class="card">
+        <div class="card-title">🚀 Expansion / Upsell Signals</div>
+        <div class="card-sub">From vw_expansion_signals · usage-per-seat ratio</div>
+        <div id="upsellList"></div>
+      </div>
+    </div>
+
+    <!-- ROW 5: LOSS REASONS + CUSTOMER SEGMENTS -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📉 Lost Deal Analysis</div>
+        <div class="card-sub">Query 7 · Loss reason breakdown</div>
+        <div id="lostChart" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🧩 Customer Segments (RFM)</div>
+        <div class="card-sub">From vw_customer_segments · revenue quartile grouping</div>
+        <div id="segChart" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <div class="section-title">System Architecture</div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:0;align-items:start">
+        <!-- Col 1 -->
+        <div>
+          <div
+            style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#3b82f6;margin-bottom:16px">
+            Data Sources</div>
+          <div class="arch-layer" style="border-color:rgba(37,99,235,0.3)">
+            <div class="arch-layer-label">CRM Export</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#93c5fd;border-color:rgba(59,130,246,0.3);background:rgba(37,99,235,0.08)">accounts</span>
+              <span class="arch-entity"
+                style="color:#93c5fd;border-color:rgba(59,130,246,0.3);background:rgba(37,99,235,0.08)">contacts</span>
+              <span class="arch-entity"
+                style="color:#93c5fd;border-color:rgba(59,130,246,0.3);background:rgba(37,99,235,0.08)">deals ★</span>
+              <span class="arch-entity"
+                style="color:#93c5fd;border-color:rgba(59,130,246,0.3);background:rgba(37,99,235,0.08)">activities</span>
+              <span class="arch-entity"
+                style="color:#93c5fd;border-color:rgba(59,130,246,0.3);background:rgba(37,99,235,0.08)">sales_reps</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(13,148,136,0.3)">
+            <div class="arch-layer-label">Billing System</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#5eead4;border-color:rgba(20,184,166,0.3);background:rgba(13,148,136,0.08)">subscriptions</span>
+              <span class="arch-entity"
+                style="color:#5eead4;border-color:rgba(20,184,166,0.3);background:rgba(13,148,136,0.08)">revenue_events</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(124,58,237,0.3)">
+            <div class="arch-layer-label">Product Usage</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#c4b5fd;border-color:rgba(167,139,250,0.3);background:rgba(124,58,237,0.08)">usage_logs</span>
+            </div>
+          </div>
+        </div>
+        <!-- Divider -->
+        <div style="background:var(--border);margin:0 20px;align-self:stretch"></div>
+        <!-- Col 2 -->
+        <div>
+          <div
+            style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#f59e0b;margin-bottom:16px">
+            Analytical Layer</div>
+          <div class="arch-layer" style="border-color:rgba(245,158,11,0.3)">
+            <div class="arch-layer-label">Materialized Views</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.3);background:rgba(217,119,6,0.08)">mv_monthly_revenue</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.3);background:rgba(217,119,6,0.08)">mv_arr_trend</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(245,158,11,0.2)">
+            <div class="arch-layer-label">Views</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_pipeline_health</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_rep_scorecard</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_churn_risk_dashboard</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_funnel_conversion</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_customer_segments</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">vw_expansion_signals</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(245,158,11,0.2)">
+            <div class="arch-layer-label">Stored Functions</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">fn_forecast_summary()</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">fn_compute_churn_risk()</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">fn_deal_health_score()</span>
+              <span class="arch-entity"
+                style="color:#fcd34d;border-color:rgba(245,158,11,0.2);background:rgba(217,119,6,0.06)">fn_win_rate_by_source()</span>
+            </div>
+          </div>
+        </div>
+        <!-- Divider -->
+        <div style="background:var(--border);margin:0 20px;align-self:stretch"></div>
+        <!-- Col 3 -->
+        <div>
+          <div
+            style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#22c55e;margin-bottom:16px">
+            Integrity &amp; Access</div>
+          <div class="arch-layer" style="border-color:rgba(34,197,94,0.2)">
+            <div class="arch-layer-label">Triggers</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">audit_trigger_fn()</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">capture_stage_change()</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">set_updated_at()</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(34,197,94,0.2)">
+            <div class="arch-layer-label">Performance</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">15 Indexes</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">Materialized
+                Views</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">CONCURRENT
+                Refresh</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">GIN /
+                pg_trgm</span>
+            </div>
+          </div>
+          <div class="arch-layer" style="border-color:rgba(34,197,94,0.2)">
+            <div class="arch-layer-label">Access Layer</div>
+            <div class="arch-entities">
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">Supabase
+                Studio</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">psql /
+                pgAdmin</span>
+              <span class="arch-entity"
+                style="color:#86efac;border-color:rgba(34,197,94,0.2);background:rgba(22,163,74,0.08)">Read-only judge
+                user</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICAL QUERIES REFERENCE -->
+    <div class="section-title">12 Analytical Queries Reference</div>
+    <div id="queriesAccordion"></div>
+
+    <!-- FOOTER -->
+    <div
+      style="margin-top:60px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+        Revenue Intelligence System Stage 2 · RHDC Stage 2 · PostgreSQL / Supabase
+      </div>
+      <div style="font-size:11px;color:var(--muted)">
+        Quality &gt; Quantity &nbsp;·&nbsp; Insights &gt; Infrastructure
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── DATA ──────────────────────────────────────────────────────
+    const mrrData = [
+      { m: 'Jan 24', new: 25000, exp: 0, churn: 0 },
+      { m: 'Feb 24', new: 43000, exp: 0, churn: 0 },
+      { m: 'Mar 24', new: 46000, exp: 0, churn: 0 },
+      { m: 'Apr 24', new: 3200, exp: 5000, churn: 0 },
+      { m: 'May 24', new: 50600, exp: 4000, churn: 0 },
+      { m: 'Jun 24', new: 13900, exp: 0, churn: 0 },
+      { m: 'Jul 24', new: 8600, exp: 5000, churn: 0 },
+      { m: 'Aug 24', new: 8200, exp: 5500, churn: 0 },
+      { m: 'Sep 24', new: 9600, exp: 1500, churn: 0 },
+      { m: 'Oct 24', new: 2900, exp: 3000, churn: 1800 },
+      { m: 'Nov 24', new: 2700, exp: 4500, churn: 800 },
+      { m: 'Dec 24', new: 9900, exp: 0, churn: 1200 },
+      { m: 'Jan 25', new: 2500, exp: 14500, churn: 4700 },
+      { m: 'Feb 25', new: 4800, exp: 3500, churn: 2400 },
+    ];
+    const maxMRR = Math.max(...mrrData.map(d => d.new + d.exp));
+
+    const churnData = [
+      { name: 'HealthPlus Clinics', score: 82, level: 'critical', mrr: '$8,200', plan: 'Business Plus', decline: '86%' },
+      { name: 'PixelCraft Design', score: 75, level: 'high', mrr: '$2,900', plan: 'Business Starter', decline: '93%' },
+      { name: 'FreshBakes Ltd', score: 95, level: 'critical', mrr: '$1,800', plan: 'Business Starter', decline: '98%' },
+      { name: 'Cascade Logistics', score: 32, level: 'medium', mrr: '$7,700', plan: 'Business Plus', decline: '10%' },
+      { name: 'SwiftPay Solutions', score: 28, level: 'medium', mrr: '$4,000', plan: 'Business Starter', decline: '5%' },
+    ];
+
+    const pipelineData = [
+      { name: 'Forte Banking Digital Onboard', account: 'Forte Banking', stage: 'negotiation', amount: '$210,000', health: 82, color: '#f59e0b' },
+      { name: 'AfriBank Data Warehouse', account: 'AfriBank Holdings', stage: 'proposal', amount: '$240,000', health: 68, color: '#3b82f6' },
+      { name: 'TechNova Analytics Upgrade', account: 'TechNova Ltd', stage: 'negotiation', amount: '$145,000', health: 76, color: '#f59e0b' },
+      { name: 'DataForge LLM Pipeline', account: 'DataForge AI', stage: 'proposal', amount: '$185,000', health: 64, color: '#3b82f6' },
+      { name: 'GreenPower Grid Mgmt', account: 'GreenPower Solar', stage: 'demo', amount: '$135,000', health: 55, color: '#7c3aed' },
+      { name: 'FreshBakes Loyalty App', account: 'FreshBakes Ltd', stage: 'qualified', amount: '$11,000', health: 18, color: '#ef4444' },
+      { name: 'SafeGuard CCTV AI', account: 'SafeGuard Security', stage: 'qualified', amount: '$32,000', health: 22, color: '#ef4444' },
+    ];
+
+    const funnelData = [
+      { stage: 'Prospect', count: 2, amount: '$57K', conv: null, days: 7, color: '#64748b' },
+      { stage: 'Qualified', count: 6, amount: '$447K', conv: 80, days: 6, color: '#3b82f6' },
+      { stage: 'Demo', count: 7, amount: '$527K', conv: 72, days: 22, color: '#7c3aed' },
+      { stage: 'Proposal', count: 8, amount: '$1.3M', conv: 68, days: 18, color: '#0d9488' },
+      { stage: 'Negotiation', count: 7, amount: '$1.2M', conv: 58, days: 19, color: '#f59e0b' },
+      { stage: 'Closed Won', count: 18, amount: '$3.5M', conv: 100, days: 24, color: '#22c55e' },
+    ];
+
+    const repData = [
+      { name: 'Ngozi Adeyemi', region: 'East Africa', closed: '$1,125K', win: 78, att: 94, status: 'On Track' },
+      { name: 'Emeka Nwosu', region: 'South Africa', closed: '$900K', win: 72, att: 88, status: 'On Track' },
+      { name: 'Amara Okonkwo', region: 'West Africa', closed: '$582K', win: 65, att: 58, status: 'At Risk' },
+      { name: 'Chidi Eze', region: 'West Africa', closed: '$410K', win: 55, att: 46, status: 'At Risk' },
+      { name: 'Tunde Bakare', region: 'East Africa', closed: '$355K', win: 58, att: 42, status: 'At Risk' },
+      { name: 'Kwame Asante', region: 'West Africa', closed: '$290K', win: 62, att: 32, status: 'At Risk' },
+      { name: 'Zainab Lawal', region: 'South Africa', closed: '$140K', win: 45, att: 16, status: 'At Risk' },
+      { name: 'Fatima Musa', region: 'North Africa', closed: '$41K', win: 40, att: 5, status: 'At Risk' },
+    ];
+
+    const upsellData = [
+      { name: 'PanAfrica Telecom', plan: 'Enterprise Ultimate', seats: 200, usage_seat: 178, signal: 'High', est: '$12,600' },
+      { name: 'Forte Banking', plan: 'Enterprise Ultimate', seats: 170, usage_seat: 172, signal: 'High', est: '$14,100' },
+      { name: 'AfriBank Holdings', plan: 'Enterprise Pro', seats: 120, usage_seat: 104, signal: 'High', est: '$8,400' },
+      { name: 'TechNova Ltd', plan: 'Enterprise Pro', seats: 65, usage_seat: 88, signal: 'High', est: '$5,100' },
+      { name: 'Cascade Logistics', plan: 'Business Plus', seats: 24, usage_seat: 55, signal: 'Medium', est: '$2,310' },
+    ];
+
+    const lossData = [
+      { reason: 'Chose competitor', pct: 33, count: 4, color: '#ef4444' },
+      { reason: 'Price too high', pct: 29, count: 4, color: '#f97316' },
+      { reason: 'No budget', pct: 25, count: 3, color: '#eab308' },
+      { reason: 'Project cancelled', pct: 17, count: 2, color: '#64748b' },
+      { reason: 'No decision maker', pct: 8, count: 1, color: '#3b82f6' },
+    ];
+
+    const segData = [
+      { seg: 'Champions', count: 4, revenue: '$12.4M', color: '#22c55e', desc: 'Enterprise, high LTV, expansion ready' },
+      { seg: 'Growth Accounts', count: 5, revenue: '$3.2M', color: '#3b82f6', desc: 'Mid-market, healthy engagement' },
+      { seg: 'Developing', count: 6, revenue: '$820K', color: '#f59e0b', desc: 'SMB, moderate usage, nurture required' },
+      { seg: 'At-Risk / Low Value', count: 5, revenue: '$95K', color: '#ef4444', desc: 'Startups, churned, declining usage' },
+    ];
+
+    const queries = [
+      {
+        num: '01', title: 'Pipeline Risk Report', purpose: 'Stagnant & at-risk deals', sql: `<span class="kw">SELECT</span> deal_name, account_name, stage, amount_usd,
+       days_since_last_update, health_flag,
+       <span class="fn">fn_deal_health_score</span>(deal_id) <span class="kw">AS</span> health_score
+<span class="kw">FROM</span>   vw_pipeline_health
+<span class="kw">WHERE</span>  health_flag != <span class="str">'healthy'</span>
+<span class="kw">ORDER BY</span> health_score <span class="kw">ASC</span>;`},
+      {
+        num: '02', title: 'Revenue Forecast — Current Quarter', purpose: 'Weighted pipeline simulation', sql: `<span class="cmt">-- Commit + weighted pipeline vs quota, per rep</span>
+<span class="kw">WITH</span> current_q <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> r.name, r.quota_usd / <span class="num">4</span> <span class="kw">AS</span> quarterly_quota,
+    <span class="fn">SUM</span>(d.amount_usd * d.probability / <span class="num">100</span>) <span class="kw">AS</span> weighted_pipeline,
+    <span class="fn">SUM</span>(d.amount_usd) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> d.stage = <span class="str">'closed_won'</span>) <span class="kw">AS</span> already_closed
+  <span class="kw">FROM</span> sales_reps r <span class="kw">LEFT JOIN</span> deals d <span class="kw">ON</span> d.owner_id = r.id
+  <span class="kw">WHERE</span> r.is_active = <span class="kw">TRUE</span>
+  <span class="kw">GROUP BY</span> r.name, r.quota_usd
+)
+<span class="kw">SELECT</span> *, <span class="fn">ROUND</span>((already_closed + weighted_pipeline) / quarterly_quota * <span class="num">100</span>, <span class="num">1</span>) <span class="kw">AS</span> attainment_pct
+<span class="kw">FROM</span> current_q <span class="kw">ORDER BY</span> attainment_pct <span class="kw">DESC</span>;`},
+      {
+        num: '03', title: 'MRR / ARR Trend — Month-over-Month', purpose: 'Revenue growth analysis', sql: `<span class="kw">SELECT</span>
+  <span class="fn">TO_CHAR</span>(event_month, <span class="str">'Mon YYYY'</span>) <span class="kw">AS</span> month,
+  new_mrr, expansion_mrr, churned_mrr,
+  cumulative_mrr, arr, mom_growth_pct
+<span class="kw">FROM</span> mv_arr_trend
+<span class="kw">ORDER BY</span> event_month;`},
+      {
+        num: '04', title: 'Churn Risk Leaderboard', purpose: 'MRR exposure + risk scoring', sql: `<span class="kw">SELECT</span> account_name, mrr_usd, risk_score, risk_level,
+       usage_last_30d, usage_prev_30d,
+       risk_factors
+<span class="kw">FROM</span> vw_churn_risk_dashboard
+<span class="kw">WHERE</span> risk_level <span class="kw">IN</span> (<span class="str">'high'</span>, <span class="str">'critical'</span>)
+<span class="kw">ORDER BY</span> risk_score <span class="kw">DESC</span>, mrr_usd <span class="kw">DESC</span>;`},
+      {
+        num: '05', title: 'Cohort Analysis — Revenue Retention', purpose: 'Month-0 to month-N retention', sql: `<span class="kw">WITH</span> cohorts <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> a.id, <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, s.start_date) <span class="kw">AS</span> cohort_month
+  <span class="kw">FROM</span> accounts a <span class="kw">JOIN</span> subscriptions s <span class="kw">ON</span> s.account_id = a.id
+)
+<span class="kw">SELECT</span> <span class="fn">TO_CHAR</span>(cohort_month, <span class="str">'Mon YYYY'</span>) <span class="kw">AS</span> cohort,
+       month_number, active_accounts, revenue,
+       revenue_retention_pct
+<span class="kw">FROM</span>  monthly_status
+<span class="kw">ORDER BY</span> cohort_month, month_number;`},
+      {
+        num: '06', title: 'Funnel Conversion & Velocity', purpose: 'Stage-level conversion + bottleneck detection', sql: `<span class="kw">SELECT</span> stage, deal_count, avg_deal_size_usd,
+       avg_days_at_stage, stage_conversion_pct, stage_health
+<span class="kw">FROM</span> vw_funnel_conversion
+<span class="kw">ORDER BY</span> stage_seq;`},
+      {
+        num: '07', title: 'Lost Deal Analysis', purpose: 'Win/loss intelligence by reason', sql: `<span class="kw">SELECT</span> lost_reason,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> deals_lost,
+       <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)::<span class="kw">NUMERIC</span> / <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>() * <span class="num">100</span>, <span class="num">1</span>) <span class="kw">AS</span> loss_share_pct,
+       <span class="fn">SUM</span>(amount_usd) <span class="kw">AS</span> total_revenue_lost
+<span class="kw">FROM</span> deals
+<span class="kw">WHERE</span> stage = <span class="str">'closed_lost'</span> <span class="kw">AND</span> lost_reason <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> lost_reason
+<span class="kw">ORDER BY</span> deals_lost <span class="kw">DESC</span>;`},
+      {
+        num: '08', title: 'Upsell / Expansion Signals', purpose: 'Usage-per-seat over-utilization', sql: `<span class="kw">SELECT</span> account_name, plan_name, current_seats,
+       usage_per_seat, expansion_signal, estimated_upsell_mrr
+<span class="kw">FROM</span> vw_expansion_signals
+<span class="kw">WHERE</span> expansion_signal <span class="kw">LIKE</span> <span class="str">'High%'</span>
+<span class="kw">ORDER BY</span> usage_per_seat <span class="kw">DESC</span>;`},
+      {
+        num: '09', title: 'Rep Performance Scorecard', purpose: 'Quota attainment + win rate', sql: `<span class="kw">SELECT</span> rep_name, quota_usd, revenue_closed,
+       win_rate_pct, quota_attainment_pct, performance_status
+<span class="kw">FROM</span> vw_rep_scorecard
+<span class="kw">ORDER BY</span> quota_attainment_pct <span class="kw">DESC</span>;`},
+      {
+        num: '10', title: 'Revenue Anomaly Detection', purpose: 'Z-score spike/drop detection', sql: `<span class="kw">WITH</span> zscore <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> event_month, net_new_mrr,
+    <span class="fn">ROUND</span>((net_new_mrr - <span class="fn">AVG</span>(net_new_mrr) <span class="kw">OVER</span>()) /
+           <span class="fn">NULLIF</span>(<span class="fn">STDDEV</span>(net_new_mrr) <span class="kw">OVER</span>(), <span class="num">0</span>), <span class="num">2</span>) <span class="kw">AS</span> z_score
+  <span class="kw">FROM</span> mv_monthly_revenue
+)
+<span class="kw">SELECT</span> <span class="fn">TO_CHAR</span>(event_month,<span class="str">'Mon YYYY'</span>), z_score,
+  <span class="kw">CASE WHEN</span> z_score > <span class="num">2</span> <span class="kw">THEN</span> <span class="str">'🚀 Abnormal Spike'</span>
+       <span class="kw">WHEN</span> z_score < <span class="num">-2</span> <span class="kw">THEN</span> <span class="str">'🔴 Abnormal Drop'</span>
+       <span class="kw">ELSE</span> <span class="str">'✓ Normal'</span> <span class="kw">END</span> <span class="kw">AS</span> anomaly_flag
+<span class="kw">FROM</span> zscore <span class="kw">ORDER BY</span> event_month;`},
+      {
+        num: '11', title: 'Customer Revenue Segmentation', purpose: 'RFM-style NTILE(4) grouping', sql: `<span class="kw">SELECT</span> account_name, tier, segment_label,
+       total_revenue, recent_revenue,
+       active_months, last_rev_month
+<span class="kw">FROM</span> vw_customer_segments
+<span class="kw">ORDER BY</span> revenue_quartile, total_revenue <span class="kw">DESC</span>;`},
+      {
+        num: '12', title: 'Deal Source Performance + Win Rates', purpose: 'Win rate by data source', sql: `<span class="kw">SELECT</span> source_system, total_deals, win_rate_pct,
+       avg_deal_size, avg_sales_cycle_days, revenue_share_pct
+<span class="kw">FROM</span> <span class="fn">fn_win_rate_by_source</span>()
+<span class="kw">ORDER BY</span> win_rate_pct <span class="kw">DESC</span>;`},
+    ];
+
+    // ─── RENDER ───────────────────────────────────────────────────
+    window.addEventListener('load', () => {
+
+      // MRR Chart
+      const chart = document.getElementById('mrrChart');
+      mrrData.forEach(d => {
+        const total = d.new + d.exp;
+        const barH = Math.max((total / maxMRR) * 100, 4);
+        const col = document.createElement('div');
+        col.className = 'mrr-col';
+        const isAnomaly = d.m === 'Jan 25'; // Large expansion spike
+        col.innerHTML = `
+      <div class="mrr-bar" style="height:${barH}px;background:${d.churn > 0 ? '#ef4444' : isAnomaly ? '#f59e0b' : d.exp > d.new ? '#22c55e' : '#3b82f6'};${isAnomaly ? 'box-shadow:0 0 8px #f59e0b' : ''}"></div>
+      <div class="mrr-month">${d.m}</div>`;
+        chart.appendChild(col);
+      });
+
+      // Churn Risk
+      const churnList = document.getElementById('churnList');
+      churnData.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'risk-item';
+        div.innerHTML = `
+      <div class="risk-score-ring ring-${c.level}">${c.score}</div>
+      <div class="risk-info">
+        <div class="risk-name">${c.name}</div>
+        <div class="risk-meta">${c.plan} · Usage ↓${c.decline}</div>
+      </div>
+      <div>
+        <div class="risk-mrr">${c.mrr}</div>
+        <div style="margin-top:4px"><span class="tag tag-${c.level === 'critical' ? 'red' : c.level === 'high' ? 'amber' : 'blue'}">${c.level}</span></div>
+      </div>`;
+        churnList.appendChild(div);
+      });
+
+      // Pipeline
+      const pipelineList = document.getElementById('pipelineList');
+      pipelineData.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'deal-item';
+        const healthColor = d.health >= 70 ? '#22c55e' : d.health >= 45 ? '#f59e0b' : '#ef4444';
+        div.innerHTML = `
+      <div class="deal-stage-dot" style="background:${d.color}"></div>
+      <div class="deal-info">
+        <div class="deal-name">${d.name}</div>
+        <div class="deal-meta">${d.account} · <span class="tag tag-${d.stage === 'negotiation' ? 'amber' : d.stage === 'proposal' ? 'blue' : d.stage === 'demo' ? 'purple' : 'gray'}" style="font-size:10px">${d.stage}</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="deal-amount">${d.amount}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;justify-content:flex-end">
+          <div class="health-bar"><div class="health-fill" style="width:${d.health}%;background:${healthColor}"></div></div>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:${healthColor}">${d.health}</span>
+        </div>
+      </div>`;
+        pipelineList.appendChild(div);
+      });
+
+      // Funnel
+      const funnel = document.getElementById('funnelChart');
+      const maxCount = Math.max(...funnelData.map(f => f.count));
+      funnelData.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'funnel-step';
+        div.innerHTML = `
+      <div class="funnel-fill" style="width:${(f.count / maxCount) * 100}%;background:${f.color}"></div>
+      <div class="funnel-stage">${f.stage}</div>
+      <div class="funnel-count">${f.count}</div>
+      <div class="funnel-amount">${f.amount} · avg ${f.days}d</div>
+      <div class="funnel-conv" style="color:${f.conv === null ? 'var(--muted)' : f.conv >= 60 ? '#22c55e' : f.conv >= 40 ? '#f59e0b' : '#ef4444'}">${f.conv === null ? '—' : f.conv + '%'}</div>`;
+        funnel.appendChild(div);
+      });
+
+      // Rep Table
+      const repTable = document.getElementById('repTable');
+      repData.forEach(r => {
+        const attColor = r.att >= 75 ? '#22c55e' : r.att >= 50 ? '#f59e0b' : '#ef4444';
+        const statusTag = r.att >= 75 ? 'green' : 'red';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td style="font-weight:500">${r.name}</td>
+      <td style="color:var(--muted);font-size:12px">${r.region}</td>
+      <td style="font-family:'DM Mono',monospace">${r.closed}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--muted)">${r.win}%</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:${attColor}">${r.att}%</td>
+      <td><span class="tag tag-${statusTag}" style="font-size:10px">${r.status}</span></td>`;
+        repTable.appendChild(tr);
+      });
+
+      // Upsell signals
+      const upsellList = document.getElementById('upsellList');
+      upsellData.forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'bar-row';
+        div.style.flexDirection = 'column';
+        div.style.alignItems = 'stretch';
+        div.style.gap = '4px';
+        div.style.marginBottom = '14px';
+        div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:500">${u.name}</span>
+        <span class="tag ${u.signal === 'High' ? 'tag-amber' : 'tag-blue'}">${u.signal} Signal</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="bar-track" style="height:6px;flex:1"><div class="bar-fill" style="width:${Math.min((u.usage_seat / 200) * 100, 100)}%;background:${u.signal === 'High' ? '#f59e0b' : '#3b82f6'}"></div></div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">${u.usage_seat} usage/seat</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted)">${u.plan} · ${u.seats} seats · Est. upsell: <span style="color:#86efac;font-family:'DM Mono',monospace">${u.est}/mo</span></div>`;
+        upsellList.appendChild(div);
+      });
+
+      // Loss chart
+      const lostChart = document.getElementById('lostChart');
+      lossData.forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+      <div class="bar-label">${l.reason}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${l.pct * 2}%;background:${l.color}"></div></div>
+      <div class="bar-val">${l.count} deals (${l.pct}%)</div>`;
+        lostChart.appendChild(row);
+      });
+
+      // Segment chart
+      const segChart = document.getElementById('segChart');
+      segData.forEach(s => {
+        const div = document.createElement('div');
+        div.style.cssText = `display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)`;
+        div.innerHTML = `
+      <div style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0;box-shadow:0 0 6px ${s.color}"></div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">${s.seg}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.desc}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Syne',sans-serif;font-weight:700">${s.revenue}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.count} accounts</div>
+      </div>`;
+        segChart.appendChild(div);
+      });
+
+      // Queries accordion
+      const acc = document.getElementById('queriesAccordion');
+      queries.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'query-block';
+        const bodyId = `qb-${q.num}`;
+        div.innerHTML = `
+      <div class="query-header" onclick="toggleQuery('${bodyId}',this)">
+        <span class="query-num">${q.num}</span>
+        <span class="query-title">${q.title}</span>
+        <span class="query-purpose">${q.purpose}</span>
+        <span class="query-toggle" id="qt-${bodyId}">▾</span>
+      </div>
+      <div class="query-body" id="${bodyId}">
+        <pre>${q.sql}</pre>
+      </div>`;
+        acc.appendChild(div);
+      });
+    });
+
+    function toggleQuery(id, header) {
+      const body = document.getElementById(id);
+      const tog = document.getElementById('qt-' + id);
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      tog.classList.toggle('open', !isOpen);
+    }
+  </script>
+</body>
+
+</html>
