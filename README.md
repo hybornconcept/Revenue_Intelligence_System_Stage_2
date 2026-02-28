@@ -1,5 +1,7 @@
 # 🧠 Revenue Intelligence System Stage 2
 ### Remote Hustle Database Challenge — Stage 2
+![Project Introduction](images/INTRO.png)
+
 
 **Author:** Achara Franklyn
 **Email:** acharafranklyn@gmail.com
@@ -67,6 +69,8 @@ rhdc-stage2/
 │  pgAdmin / API      │  ← Judges explore insights here
 └─────────────────────┘
 ```
+
+![System Architecture & Analysis](images/ANALYSIS.png)
 
 ---
 
@@ -141,6 +145,11 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO demo_judge;
 
 ---
 
+![Pipeline & Performance Analytics](images/PIPELINE.png)
+
+---
+
+
 ## 🔍 Sample Insight Queries
 
 ### 1. Stagnant Deals (Pipeline Risk)
@@ -188,6 +197,9 @@ WHERE expansion_signal LIKE 'High%';
 ---
 
 ## 📐 Schema Highlights
+
+![Entity Relationship Diagram](images/ERD.png)
+
 
 ### 12 Core Entities
 `accounts` · `contacts` · `sales_reps` · `deals` · `deal_stage_history`
